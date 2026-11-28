@@ -1,0 +1,6 @@
+{
+  "name": "ghost_MPJK",
+  "description": "Nearby camera detector and perimeter alert app using Bluetooth LE, Wi-Fi, and local network discovery up to 59 meters, with authorized IP camera on/off control and active deterrence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

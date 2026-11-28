@@ -1,0 +1,94 @@
+{
+  "entities": {
+    "CloudCameraRecord": {
+      "title": "CloudCameraRecord",
+      "description": "Synced detected or authorized surveillance camera record scoped to the authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "cameraKey": { "type": "string", "description": "Stable scanner key for the camera." },
+        "displayName": { "type": "string", "description": "Human-readable camera or host name." },
+        "address": { "type": "string", "description": "IP address, BSSID, or BLE MAC address." },
+        "vendor": { "type": "string", "description": "Detected hardware manufacturer." },
+        "discoverySource": {
+          "type": "string",
+          "enum": ["BLE", "WIFI_AP", "LAN_HOST", "MANUAL"],
+          "description": "Transport used to discover the camera."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ACTIVE_IN_RANGE", "ACTIVE_OUT_OF_RANGE", "OFFLINE_STALE", "VERIFIED_SAFE", "BLOCKED_FLAGGED"],
+          "description": "Current perimeter and trust classification status."
+        },
+        "distanceMeters": { "type": "number", "description": "Estimated distance in meters." },
+        "rssiDbm": { "type": "integer", "description": "Last measured RSSI signal strength in dBm." },
+        "openPorts": { "type": "string", "description": "Comma-separated open surveillance ports." },
+        "notes": { "type": "string", "description": "Optional user security note." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on last update." }
+      },
+      "required": [
+        "userId",
+        "cameraKey",
+        "displayName",
+        "address",
+        "vendor",
+        "discoverySource",
+        "status",
+        "distanceMeters",
+        "rssiDbm",
+        "openPorts",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudSecurityNote": {
+      "title": "CloudSecurityNote",
+      "description": "Saved AI security analysis, audio transcript, or incident report.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "title": { "type": "string", "description": "Short summary title." },
+        "category": {
+          "type": "string",
+          "enum": ["AI_BRIEF", "AUDIO_TRANSCRIPT", "IMAGE_ANALYSIS", "INCIDENT_LOG"],
+          "description": "Category of the saved note."
+        },
+        "content": { "type": "string", "description": "Report or transcript text body." },
+        "modelUsed": { "type": "string", "description": "Model or sensor source identifier." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on last update." }
+      },
+      "required": ["userId", "title", "category", "content", "modelUsed", "createdAt", "updatedAt"]
+    },
+    "CloudGameScore": {
+      "title": "CloudGameScore",
+      "description": "Perimeter Defense mini-game score entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the player." },
+        "score": { "type": "integer", "description": "Final score." },
+        "waveReached": { "type": "integer", "description": "Highest wave reached." },
+        "threatsNeutralized": { "type": "integer", "description": "Count of threats neutralized." },
+        "mode": { "type": "string", "enum": ["STANDARD", "BLITZ"], "description": "Game mode." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on last update." }
+      },
+      "required": ["userId", "score", "waveReached", "threatsNeutralized", "mode", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/cameras/{cameraId}": {
+      "schema": { "$ref": "#/entities/CloudCameraRecord" },
+      "description": "User-owned synced camera inventory and status records."
+    },
+    "/users/{userId}/security_notes/{noteId}": {
+      "schema": { "$ref": "#/entities/CloudSecurityNote" },
+      "description": "User-owned AI briefs, transcripts, and incident notes."
+    },
+    "/users/{userId}/game_scores/{scoreId}": {
+      "schema": { "$ref": "#/entities/CloudGameScore" },
+      "description": "User-owned Perimeter Defense game high scores."
+    }
+  }
+}

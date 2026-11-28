@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">ghost_MPJK</string>
+    <string name="nav_radar">Radar</string>
+    <string name="nav_cameras">Cameras</string>
+    <string name="nav_control">Control</string>
+    <string name="nav_ai">AI Hub</string>
+    <string name="nav_arcade">Arcade</string>
+    <string name="nav_device_list">Device List</string>
+    <string name="nav_logs">Logs</string>
+
+    <string name="shield_active">SHIELD ACTIVE</string>
+    <string name="shield_standby">SHIELD OFF</string>
+    <string name="shield_toggle_on">Turn Shield On</string>
+    <string name="shield_toggle_off">Turn Shield Off</string>
+
+    <string name="perimeter_label">Perimeter Range: %1$d m</string>
+    <string name="alert_breach_title">Camera Signal Inside %1$d m</string>
+    <string name="permission_card_title">Enable Radio &amp; Alert Access</string>
+    <string name="permission_card_desc">Grant Bluetooth, Wi-Fi location, and notification access so ghost_MPJK can scan nearby cameras up to 59 meters and sound alerts.</string>
+    <string name="grant_permissions">Grant Access</string>
+
+    <string name="filter_all">All</string>
+    <string name="filter_cameras">Cameras</string>
+    <string name="filter_within_range">Within %1$d m</string>
+    <string name="filter_ble">Bluetooth</string>
+    <string name="filter_wifi">Wi-Fi / LAN</string>
+
+    <string name="deterrent_section_title">59m Deterrent &amp; Alert</string>
+    <string name="authorized_cameras_title">Authorized Camera Control (On / Off)</string>
+    <string name="add_camera">Add Camera</string>
+    <string name="camera_control_disclaimer">Local HTTP/ONVIF endpoints let you toggle your own authorized Wi-Fi cameras On or Off. Third-party Bluetooth or external cameras cannot be remotely powered off by Android; ghost_MPJK detects and deters them with alerts.</string>
+    <string name="no_cameras_added">No authorized cameras configured yet. Add your local IP or smart camera endpoint, or import one discovered on Wi-Fi.</string>
+    <string name="no_signals_detected">No active signals detected yet. Turn Shield On to sweep Bluetooth LE, Wi-Fi, and local network cameras.</string>
+    <string name="no_logs_yet">No 59m perimeter camera alerts logged yet.</string>
+</resources>

@@ -1,0 +1,151 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidCloudCamera(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.cameraKey is string && data.cameraKey.size() >= 1 && data.cameraKey.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+             data.address is string && data.address.size() >= 1 && data.address.size() <= 128 &&
+             data.vendor is string && data.vendor.size() >= 1 && data.vendor.size() <= 80 &&
+             data.discoverySource in ['BLE', 'WIFI_AP', 'LAN_HOST', 'MANUAL'] &&
+             data.status in ['ACTIVE_IN_RANGE', 'ACTIVE_OUT_OF_RANGE', 'OFFLINE_STALE', 'VERIFIED_SAFE', 'BLOCKED_FLAGGED'] &&
+             data.distanceMeters is number && data.distanceMeters >= 0 && data.distanceMeters <= 500 &&
+             data.rssiDbm is int && data.rssiDbm >= -120 && data.rssiDbm <= 0 &&
+             data.openPorts is string && data.openPorts.size() <= 120 &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 300)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSecurityNote(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.category in ['AI_BRIEF', 'AUDIO_TRANSCRIPT', 'IMAGE_ANALYSIS', 'INCIDENT_LOG'] &&
+             data.content is string && data.content.size() >= 1 && data.content.size() <= 4000 &&
+             data.modelUsed is string && data.modelUsed.size() >= 1 && data.modelUsed.size() <= 80 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidGameScore(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.score is int && data.score >= 0 && data.score <= 10000000 &&
+             data.waveReached is int && data.waveReached >= 1 && data.waveReached <= 999 &&
+             data.threatsNeutralized is int && data.threatsNeutralized >= 0 && data.threatsNeutralized <= 100000 &&
+             data.mode in ['STANDARD', 'BLITZ'] &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/cameras/{cameraId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(userId) && isValidId(cameraId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidId(cameraId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'cameraKey', 'displayName', 'address', 'vendor',
+                         'discoverySource', 'status', 'distanceMeters', 'rssiDbm',
+                         'openPorts', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'cameraKey', 'displayName', 'address', 'vendor',
+                         'discoverySource', 'status', 'distanceMeters', 'rssiDbm',
+                         'openPorts', 'notes', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidCloudCamera(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidId(cameraId) &&
+                       isValidCloudCamera(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'vendor', 'status', 'distanceMeters',
+                         'rssiDbm', 'openPorts', 'notes', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId) && isValidId(cameraId);
+    }
+
+    match /users/{userId}/security_notes/{noteId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(userId) && isValidId(noteId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidId(noteId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'title', 'category', 'content',
+                         'modelUsed', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'title', 'category', 'content',
+                         'modelUsed', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidSecurityNote(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidId(noteId) &&
+                       isValidSecurityNote(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'content', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId) && isValidId(noteId);
+    }
+
+    match /users/{userId}/game_scores/{scoreId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(userId) && isValidId(scoreId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidId(scoreId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'score', 'waveReached',
+                         'threatsNeutralized', 'mode', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'score', 'waveReached',
+                         'threatsNeutralized', 'mode', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidGameScore(incoming(), userId);
+
+      allow update: if false;
+      allow delete: if isOwner(userId) && isValidId(userId) && isValidId(scoreId);
+    }
+  }
+}
